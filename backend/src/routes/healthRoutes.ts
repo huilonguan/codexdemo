@@ -7,8 +7,12 @@ const router = Router();
 router.get(
   "/health",
   asyncHandler(async (_req, res) => {
-    const ping = await pool.query("SELECT NOW() AS now");
-    ok(res, { status: "up", dbTime: ping.rows[0].now });
+    try {
+      const ping = await pool.query("SELECT NOW() AS now");
+      ok(res, { status: "up", db: "connected", dbTime: ping.rows[0].now });
+    } catch {
+      ok(res, { status: "degraded", db: "disconnected" });
+    }
   })
 );
 
